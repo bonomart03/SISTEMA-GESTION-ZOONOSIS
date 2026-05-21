@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte Mensual - Bienestar Animal</title>
+    <style>
+        body { background-color: #121212; color: #e0e0e0; font-family: sans-serif; padding: 20px; }
+        .contenedor { max-width: 900px; margin: 0 auto; background: #1e1e1e; padding: 30px; border-radius: 8px; border-top: 5px solid #2bc0ec; }
+        h2 { color: #2bc0ec; border-bottom: 1px solid #333; padding-bottom: 10px;}
+        .tarjeta { background: #2a2a2a; border: 1px solid #444; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+        .btn-volver { background: #7f8c8d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; display: inline-block; margin-bottom: 20px; font-weight: bold; transition: 0.2s;}
+        .btn-volver:hover { background: #95a5a6; }
+        .badge-seccion { background: #f39c12; color: #111; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <a href="/" class="btn-volver">🔙 Volver al Panel Principal</a>
+        
+        <h2>📊 Reporte de Consultas: {{ mes_nombre }} {{ anio }}</h2>
+
+        {% if consultas %}
+            <p style="font-size: 16px;">Total de registros en este mes: <strong style="color:#2bc0ec; font-size: 18px;">{{ consultas|length }}</strong></p>
+            
+            {% for con in consultas %}
+                <div class="tarjeta">
+                    <strong>🐾 Paciente:</strong> <span style="color: #f39c12; font-size: 15px;">{{ con.paciente.nombre }}</span> | <strong>💥 Especie:</strong> {{ con.paciente.especie }} | <strong>🐕 Raza:</strong> {{ con.paciente.raza }}<br>
+                    <strong>👤 Tutor:</strong> {{ con.paciente.dueno }} | <strong>📞 Tel:</strong> {{ con.paciente.telefono }}<br>
+                    <div style="margin: 8px 0;">
+                        <span class="badge-seccion">{{ con.seccion }}</span>
+                    </div>
+                    <strong>⚠️ Motivo:</strong> {{ con.motivo }}<br>
+                    <span style="font-size: 11px; color: #999;">Fecha del registro: {{ con.fecha_formateada }}</span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: #222; border-radius: 8px;">
+                <p style="color: #999; font-style: italic; font-size: 16px;">No hay expedientes ni consultas registradas en el sistema durante este mes.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

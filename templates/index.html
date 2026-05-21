@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bienestar Animal - Zoonosis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+    <style>
+        .btn-acc { padding: 4px 10px; margin-top: 8px; display: inline-block; border-radius: 4px; font-size: 12px; font-weight: bold; text-decoration: none; text-align: center;}
+        .btn-edit { background-color: #f39c12; color: white; margin-right: 5px; }
+        .btn-elim { background-color: #e74c3c; color: white; }
+        .btn-add-c { background-color: #2bc0ec; color: white; margin-right: 5px; }
+        .btn-file { background-color: #7f8c8d; color: white; font-size: 11px; padding: 2px 6px; border-radius: 3px; text-decoration: none; }
+
+        .modal-consulta { display: none; position: fixed; top: 20%; left: 50%; transform: translate(-50%, 0); background: white; padding: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.3); border-radius: 8px; z-index: 1000; width: 90%; max-width: 500px; border-top: 5px solid #2bc0ec; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; }
+
+        .error-mensaje { display: none; color: #e74c3c; font-size: 11px; font-weight: bold; margin-top: 2px; margin-bottom: 8px; }
+        .formulario-invalidado input:invalid + .error-mensaje,
+        .formulario-invalidado select:invalid + .error-mensaje,
+        .formulario-invalidado textarea:invalid + .error-mensaje { display: block; }
+        .formulario-invalidado input:invalid, .formulario-invalidado select:invalid, .formulario-invalidado textarea:invalid { border: 1px solid #e74c3c; }
+
+        .contenedor-tabs { display: flex; gap: 5px; margin-bottom: -1px; margin-top: 25px; }
+        .tab-boton { background: #222; color: #888; border: 1px solid #333; padding: 12px 20px; font-weight: bold; cursor: pointer; border-radius: 6px 6px 0 0; font-size: 14px; transition: all 0.2s; }
+        .tab-boton:hover { background: #2a2a2a; color: #fff; }
+        .tab-boton.activa { background: #2bc0ec; color: #121212; border-color: #2bc0ec; }
+        .tab-contenido { display: none; border-top: 2px solid #333; padding-top: 15px; }
+        .tab-contenido.activa { display: block; }
+
+        .paginacion-bloque { display: flex; justify-content: center; gap: 5px; margin-top: 20px; margin-bottom: 10px; }
+        .pag-link { padding: 6px 12px; background: #222; border: 1px solid #444; color: #fff; text-decoration: none; border-radius: 4px; font-size: 13px; font-weight: bold; }
+        .pag-link:hover { background: #333; border-color: #2bc0ec; }
+        .pag-link.activa { background: #2bc0ec; color: #121212; border-color: #2bc0ec; }
+        .pag-deshabilitado { padding: 6px 12px; background: #151515; border: 1px solid #222; color: #444; border-radius: 4px; font-size: 13px; }
+
+        /* Contenedor de tres columnas simétricas para Nombre, Especie y Raza */
+        .grid-top-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="cabecera">
+            <h2 style="margin:0;">🏥 Bienestar Animal - Zoonosis</h2>
+            <div class="botones-cabecera">
+                <button onclick="alternarPantallaCompleta()" class="btn-pantalla" id="btnPantalla">⛶ Pantalla Completa</button>
+                <a href="/logout" class="btn-salir">Cerrar Sesión</a>
+            </div>
+        </div>
+
+        <form action="/registrar" method="POST" enctype="multipart/form-data" id="formInicial" novalidate>
+            <label for="seccion">Seleccionar Sección / Profesional:</label>
+            <select id="seccion" name="seccion" required>
+                <option value="" disabled selected>Seleccione una opción...</option>
+                <option value="Animales Judicializados (Estela)">Animales Judicializados (Estela)</option>
+                <option value="Etología (María De La Paz Salinas)">Etología (María De La Paz Salinas)</option>
+                <option value="Médica Clínica (Andrea De Salas Blanco)">Médica Clínica (Andrea De Salas Blanco)</option>
+            </select>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label>Datos del Paciente:</label>
+            <div class="grid-top-tres">
+                <div>
+                    <input type="text" name="nombre" placeholder="Nombre de la Mascota" required style="width:100%;">
+                    <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+                </div>
+                <div>
+                    <input type="text" name="especie" placeholder="Especie (Ej: Canino, Felino, Ave)" required style="width:100%;">
+                    <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+                </div>
+                <div>
+                    <input type="text" name="raza" placeholder="Raza" required style="width:100%;">
+                    <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+                </div>
+            </div>
+
+            <div class="grid-campos" style="margin-top: 15px;">
+                <div>
+                    <input type="number" name="edad" placeholder="Edad (años)" min="0" required style="width:100%;">
+                    <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+                </div>
+                <div>
+                    <input type="text" name="color" placeholder="Color" required style="width:100%;">
+                    <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+                </div>
+                <div>
+                    <select name="genero" required style="width:100%;">
+                        <option value="" disabled selected>Género...</option>
+                        <option value="Macho">Macho</option>
+                        <option value="Hembra">Hembra</option>
+                    </select>
+                    <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+                </div>
+            </div>
+
+            <label for="motivo">Motivo de la Consulta:</label>
+            <input type="text" id="motivo" name="motivo" required>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label for="historia">Historia Clínica / Expedientes Judiciales:</label>
+            <textarea id="historia" name="historia" rows="3" required></textarea>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label>Adjuntar documentación / Archivo (Opcional):</label>
+            <input type="file" name="file" style="margin-bottom: 15px;">
+
+            <hr>
+
+            <label for="dueno">Apellido y Nombre del Propietario/Tutor:</label>
+            <input type="text" id="dueno" name="dueno" placeholder="Ej: Pérez, Juan" required>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label for="direccion">Dirección Física:</label>
+            <input type="text" id="direccion" name="direccion" required>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label for="mail">Correo Electrónico:</label>
+            <input type="email" id="mail" name="mail" required>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo o formato inválido!</span>
+
+            <label for="telefono">Nro. de Teléfono:</label>
+            <input type="tel" id="telefono" name="telefono" required>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <button type="submit" class="guardar">Guardar Registro Inicial</button>
+        </form>
+
+        <hr>
+
+        <h2>📋 Consultas Registradas</h2>
+        <input type="text" id="buscadorDueno" class="buscador" onkeyup="buscarPorDueno()" placeholder="🔍 Buscar por nombre del dueño en la página actual...">
+
+        <div class="contenedor-tabs">
+            <button class="tab-boton {% if tab_activa == 'judiciales' %}activa{% endif %}" onclick="cambiarTab('judiciales')">⚖️ Judicializados (Estela)</button>
+            <button class="tab-boton {% if tab_activa == 'etologia' %}activa{% endif %}" onclick="cambiarTab('etologia')">🧠 Etología (María)</button>
+            <button class="tab-boton {% if tab_activa == 'clinica' %}activa{% endif %}" onclick="cambiarTab('clinica')">🩺 Clínica (Andrea)</button>
+        </div>
+
+        <div id="tab-judiciales" class="tab-contenido {% if tab_activa == 'judiciales' %}activa{% endif %} seccion-bloque seccion-judicializados">
+            <h3>Animales Judicializados (Estela)</h3>
+            {% if jud_items %}
+                {% for con in jud_items %}
+                    <div class="tarjeta-registro" data-dueno="{{ con.paciente.dueno }}">
+                        <strong>🐾 Nombre:</strong> <span style="font-size: 16px; color: #2bc0ec;">{{ con.paciente.nombre }}</span> | <strong>💥 Especie:</strong> {{ con.paciente.especie }} | <strong>🐕 Raza:</strong> {{ con.paciente.raza }} <br>
+                        <strong>🎨 Color:</strong> {{ con.paciente.color }} | <strong>⏳ Edad:</strong> {{ con.paciente.edad }} años | <strong>⚧ Sexo:</strong> {{ con.paciente.genero }}<br>
+                        <strong>⚠️ Motivo:</strong> {{ con.motivo }} <br>
+                        <strong>📖 HC / Exp. Judicial:</strong> {{ con.historia }} <br>
+                        {% if con.adjunto %}
+                            📁 <a href="{{ url_for('static', filename='uploads/' ~ con.adjunto) }}" target="_blank" class="btn-file">Ver Archivo Adjunto</a><br>
+                        {% endif %}
+                        <hr style="margin: 8px 0; border: 0.5px solid #eee;">
+                        <strong>👤 Dueño/Tutor:</strong> {{ con.paciente.dueno }} | <strong>📍 Dir:</strong> {{ con.paciente.direccion }} | <strong>📞 Tel:</strong> {{ con.paciente.telefono }}<br>
+                        <span style="font-size: 11px; color: #999;">Fecha: {{ con.fecha_formateada }}</span>
+                        <div style="text-align: right; margin-top: -15px;">
+                            <button onclick="abrirModalContinuar('{{ con.paciente_id }}', '{{ con.paciente.dueno }}', '{{ con.paciente.nombre }}')" class="btn-acc btn-add-c">➕ Continuar</button>
+                            <a href="/editar/{{ con.id }}" class="btn-acc btn-edit">✏️ Modificar</a>
+                            <a href="/eliminar/{{ con.id }}" onclick="return confirm('¿Borrar expediente?')" class="btn-acc btn-elim">🗑️ Borrar</a>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="paginacion-bloque">
+                    {% if paginado_jud.has_prev %}
+                        <a href="?page_jud={{ paginado_jud.prev_num }}&tab=judiciales" class="pag-link">&laquo; Anterior</a>
+                    {% else %}
+                        <span class="pag-deshabilitado">&laquo; Anterior</span>
+                    {% endif %}
+                    {% for page in paginado_jud.iter_pages() %}
+                        {% if page %}
+                            <a href="?page_jud={{ page }}&tab=judiciales" class="pag-link {% if page == paginado_jud.page %}activa{% endif %}">{{ page }}</a>
+                        {% else %}
+                            <span class="pag-deshabilitado">...</span>
+                        {% endif %}
+                    {% endfor %}
+                    {% if paginado_jud.has_next %}
+                        <a href="?page_jud={{ paginado_jud.next_num }}&tab=judiciales" class="pag-link">Siguiente &raquo;</a>
+                    {% else %}
+                        <span class="pag-deshabilitado">Siguiente &raquo;</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p style="color: #6c757d; font-style: italic; font-size: 14px;">Sin registros en esta página.</p>
+            {% endif %}
+        </div>
+
+        <div id="tab-etologia" class="tab-contenido {% if tab_activa == 'etologia' %}activa{% endif %} seccion-bloque seccion-etologia">
+            <h3>Etología (María De La Paz Salinas)</h3>
+            {% if eto_items %}
+                {% for con in eto_items %}
+                    <div class="tarjeta-registro" data-dueno="{{ con.paciente.dueno }}">
+                      <strong>🐾 Nombre:</strong> <span style="font-size: 16px; color: #2bc0ec;">{{ con.paciente.nombre }}</span> | <strong>💥 Especie:</strong> {{ con.paciente.especie }} | <strong>🐕 Raza:</strong> {{ con.paciente.raza }} <br>
+<strong>🎨 Color:</strong> {{ con.paciente.color }} | <strong>⏳ Edad:</strong> {{ con.paciente.edad }} años | <strong>⚧ Sexo:</strong> {{ con.paciente.genero }}<br>
+<strong>⚠️ Motivo:</strong> {{ con.motivo }} <br>
+<strong>📖 HC / Exp. Judicial:</strong> {{ con.historia }} <br>
+                        {% if con.adjunto %}
+                            📁 <a href="{{ url_for('static', filename='uploads/' ~ con.adjunto) }}" target="_blank" class="btn-file">Ver Archivo Adjunto</a><br>
+                        {% endif %}
+                        <hr style="margin: 8px 0; border: 0.5px solid #eee;">
+                        <strong>👤 Dueño/Tutor:</strong> {{ con.paciente.dueno }} | <strong>📞 Tel:</strong> {{ con.paciente.telefono }}<br>
+                        <span style="font-size: 11px; color: #999;">Fecha: {{ con.fecha_formateada }}</span>
+                        <div style="text-align: right; margin-top: -15px;">
+                            <button onclick="abrirModalContinuar('{{ con.paciente_id }}', '{{ con.paciente.dueno }}', '{{ con.paciente.nombre }}')" class="btn-acc btn-add-c">➕ Continuar</button>
+                            <a href="/editar/{{ con.id }}" class="btn-acc btn-edit">✏️ Modificar</a>
+                            <a href="/eliminar/{{ con.id }}" onclick="return confirm('¿Borrar expediente?')" class="btn-acc btn-elim">🗑️ Borrar</a>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="paginacion-bloque">
+                    {% if paginado_eto.has_prev %}
+                        <a href="?page_eto={{ paginado_eto.prev_num }}&tab=etologia" class="pag-link">&laquo; Anterior</a>
+                    {% else %}
+                        <span class="pag-deshabilitado">&laquo; Anterior</span>
+                    {% endif %}
+                    {% for page in paginado_eto.iter_pages() %}
+                        {% if page %}
+                            <a href="?page_eto={{ page }}&tab=etologia" class="pag-link {% if page == paginado_eto.page %}activa{% endif %}">{{ page }}</a>
+                        {% else %}
+                            <span class="pag-deshabilitado">...</span>
+                        {% endif %}
+                    {% endfor %}
+                    {% if paginado_eto.has_next %}
+                        <a href="?page_eto={{ paginado_eto.next_num }}&tab=etologia" class="pag-link">Siguiente &raquo;</a>
+                    {% else %}
+                        <span class="pag-deshabilitado">Siguiente &raquo;</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p style="color: #6c757d; font-style: italic; font-size: 14px;">Sin registros en esta página.</p>
+            {% endif %}
+        </div>
+
+        <div id="tab-clinica" class="tab-contenido {% if tab_activa == 'clinica' %}activa{% endif %} seccion-bloque seccion-clinica">
+            <h3>Médica Clínica (Andrea De Salas Blanco)</h3>
+            {% if cli_items %}
+                {% for con in cli_items %}
+                    <div class="tarjeta-registro" data-dueno="{{ con.paciente.dueno }}">
+<strong>🐾 Nombre:</strong> <span style="font-size: 16px; color: #2bc0ec;">{{ con.paciente.nombre }}</span> | <strong>💥 Especie:</strong> {{ con.paciente.especie }} | <strong>🐕 Raza:</strong> {{ con.paciente.raza }} <br>
+<strong>🎨 Color:</strong> {{ con.paciente.color }} | <strong>⏳ Edad:</strong> {{ con.paciente.edad }} años | <strong>⚧ Sexo:</strong> {{ con.paciente.genero }}<br>
+<strong>⚠️ Motivo:</strong> {{ con.motivo }} <br>
+<strong>📖 HC / Exp. Judicial:</strong> {{ con.historia }} <br>
+                        {% if con.adjunto %}
+                            📁 <a href="{{ url_for('static', filename='uploads/' ~ con.adjunto) }}" target="_blank" class="btn-file">Ver Archivo Adjunto</a><br>
+                        {% endif %}
+                        <hr style="margin: 8px 0; border: 0.5px solid #eee;">
+                        <strong>👤 Dueño/Tutor:</strong> {{ con.paciente.dueno }} | <strong>📞 Tel:</strong> {{ con.paciente.telefono }}<br>
+                        <span style="font-size: 11px; color: #999;">Fecha: {{ con.fecha_formateada }}</span>
+                        <div style="text-align: right; margin-top: -15px;">
+                            <button onclick="abrirModalContinuar('{{ con.paciente_id }}', '{{ con.paciente.dueno }}', '{{ con.paciente.nombre }}')" class="btn-acc btn-add-c">➕ Continuar</button>
+                            <a href="/editar/{{ con.id }}" class="btn-acc btn-edit">✏️ Modificar</a>
+                            <a href="/eliminar/{{ con.id }}" onclick="return confirm('¿Borrar expediente?')" class="btn-acc btn-elim">🗑️ Borrar</a>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="paginacion-bloque">
+                    {% if paginado_cli.has_prev %}
+                        <a href="?page_cli={{ paginado_cli.prev_num }}&tab=clinica" class="pag-link">&laquo; Anterior</a>
+                    {% else %}
+                        <span class="pag-deshabilitado">&laquo; Anterior</span>
+                    {% endif %}
+                    {% for page in paginado_cli.iter_pages() %}
+                        {% if page %}
+                            <a href="?page_cli={{ page }}&tab=clinica" class="pag-link {% if page == paginado_cli.page %}activa{% endif %}">{{ page }}</a>
+                        {% else %}
+                            <span class="pag-deshabilitado">...</span>
+                        {% endif %}
+                    {% endfor %}
+                    {% if paginado_cli.has_next %}
+                        <a href="?page_cli={{ paginado_cli.next_num }}&tab=clinica" class="pag-link">Siguiente &raquo;</a>
+                    {% else %}
+                        <span class="pag-deshabilitado">Siguiente &raquo;</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p style="color: #6c757d; font-style: italic; font-size: 14px;">Sin registros en esta página.</p>
+            {% endif %}
+        </div>
+
+        <div class="estadisticas-panel">
+            <h3>📊 Resumen Anual ({{ anio_actual }})</h3>
+            <div class="grid-calendario">
+                {% for mes, cantidad in conteo_meses.items() %}
+                    <a href="/reporte/{{ loop.index }}" style="text-decoration: none; color: inherit;">
+                        <div class="mes-caja {% if cantidad > 0 %}mes-activo{% endif %}" style="cursor: pointer;">
+                            <div class="mes-nombre">{{ mes }}</div>
+                            <div class="mes-cantidad">{{ cantidad }}</div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="firma-footer">Web App Designer: BonoMart</div>
+    </div>
+
+    <div class="modal-overlay" id="overlay" onclick="cerrarModalContinuar()"></div>
+    <div class="modal-content modal-consulta" id="modalConsulta">
+        <h3 style="margin-top:0; color:#2c3e50;">➕ Continuar Consulta</h3>
+        <p style="font-size:13px; color:#7f8c8d; margin-top:-10px;">Paciente: <span id="modalNombrePerro" style="font-weight:bold; color:#2bc0ec;"></span> de <span id="modalNombreDueno" style="font-weight:bold; color:#333;"></span></p>
+
+        <form id="formContinuar" method="POST" enctype="multipart/form-data" novalidate>
+            <label>Sección / Profesional a Cargo:</label>
+            <select name="seccion_nueva" required style="width:100%; padding:6px;">
+                <option value="" disabled selected>Seleccione opción...</option>
+                <option value="Animales Judicializados (Estela)">Animales Judicializados (Estela)</option>
+                <option value="Etología (María De La Paz Salinas)">Etología (María De La Paz Salinas)</option>
+                <option value="Médica Clínica (Andrea De Salas Blanco)">Médica Clínica (Andrea De Salas Blanco)</option>
+            </select>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label style="margin-top:10px; display:block;">Nuevo Motivo:</label>
+            <input type="text" name="motivo_nuevo" required style="width:97%; padding:6px;">
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label style="margin-top:10px; display:block;">Historia Clínica / Evolución Judicial:</label>
+            <textarea name="historia_nueva" rows="4" required style="width:97%; padding:6px; font-family:sans-serif;"></textarea>
+            <span class="error-mensaje">⚠️ ¡Faltó llenar este campo!</span>
+
+            <label style="margin-top:10px; display:block;">Adjuntar nuevo archivo (opcional):</label>
+            <input type="file" name="file" style="margin-bottom:15px; display:block;">
+
+            <div style="text-align:right;">
+                <button type="button" onclick="cerrarModalContinuar()" style="background:#bdc3c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Cancelar</button>
+                <button type="submit" style="background:#2bc0ec; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">Guardar Evolución</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function alternarPantallaCompleta() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                document.getElementById('btnPantalla').innerHTML = "✖ Salir";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    document.getElementById('btnPantalla').innerHTML = "⛶ Completa";
+                }
+            }
+        }
+
+        function cambiarTab(nombreTab) {
+            let contenidos = document.getElementsByClassName('tab-contenido');
+            for (let i = 0; i < contenidos.length; i++) {
+                contenidos[i].classList.remove('activa');
+            }
+            let botones = document.getElementsByClassName('tab-boton');
+            for (let i = 0; i < botones.length; i++) {
+                botones[i].classList.remove('activa');
+            }
+            document.getElementById('tab-' + nombreTab).classList.add('activa');
+            event.currentTarget.classList.add('activa');
+        }
+
+        function buscarPorDueno() {
+            let input = document.getElementById('buscadorDueno').value.toLowerCase();
+            let tarjetas = document.getElementsByClassName('tarjeta-registro');
+            for (let i = 0; i < tarjetas.length; i++) {
+                let dueno = tarjetas[i].getAttribute('data-dueno').toLowerCase();
+                if (dueno.includes(input)) {
+                    tarjetas[i].style.display = "block";
+                } else {
+                    tarjetas[i].style.display = "none";
+                }
+            }
+        }
+
+        function abrirModalContinuar(id, dueno, nombreMascota) {
+            document.getElementById('formContinuar').action = "/continuar_consulta/" + id;
+            document.getElementById('modalNombreDueno').innerText = dueno;
+            document.getElementById('modalNombrePerro').innerText = nombreMascota;
+            document.getElementById('modalConsulta').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        function cerrarModalContinuar() {
+            document.getElementById('modalConsulta').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('formContinuar').classList.remove('formulario-invalidado');
+        }
+
+        document.getElementById('formInicial').addEventListener('submit', function(e) {
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                this.classList.add('formulario-invalidado');
+                alert('Por favor, complete todos los campos obligatorios.');
+            }
+        });
+
+        document.getElementById('formContinuar').addEventListener('submit', function(e) {
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                this.classList.add('formulario-invalidado');
+                alert('Por favor, complete los campos obligatorios de la evolución.');
+            }
+        });
+    </script>
+</body>
+</html>

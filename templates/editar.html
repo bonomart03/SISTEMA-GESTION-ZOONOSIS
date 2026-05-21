@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Ficha - Zoonosis</title>
+    <style>
+        body { background-color: #121212; color: #e0e0e0; font-family: sans-serif; }
+        .contenedor-editar { max-width: 800px; margin: 40px auto; background: #1e1e1e; padding: 30px; border-radius: 8px; border-top: 5px solid #f39c12; }
+        input, select, textarea { width: 100%; box-sizing: border-box; margin-bottom: 15px; padding: 10px; background: #2a2a2a; color: white; border: 1px solid #444; border-radius: 4px; }
+        .btn-guardar { background: #f39c12; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-cancelar { background: #7f8c8d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; margin-right: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+    </style>
+</head>
+<body>
+    <div class="contenedor-editar">
+        <h2>✏️ Modificar Ficha Completa</h2>
+        <form method="POST">
+            <label>Sección / Profesional:</label>
+            <select name="seccion">
+                <option value="Animales Judicializados (Estela)" {% if 'Estela' in consulta.seccion %}selected{% endif %}>Animales Judicializados (Estela)</option>
+                <option value="Etología (María De La Paz Salinas)" {% if 'María' in consulta.seccion %}selected{% endif %}>Etología (María De La Paz Salinas)</option>
+                <option value="Médica Clínica (Andrea De Salas Blanco)" {% if 'Andrea' in consulta.seccion %}selected{% endif %}>Médica Clínica (Andrea De Salas Blanco)</option>
+            </select>
+
+            <label>Motivo de la Consulta:</label>
+            <input type="text" name="motivo" value="{{ consulta.motivo }}" required>
+
+            <label>Historia Clínica / Evolución:</label>
+            <textarea name="historia" rows="4" required>{{ consulta.historia }}</textarea>
+
+            <hr style="border-color: #333; margin: 20px 0;">
+            <h3 style="color: #2bc0ec;">Datos del Paciente</h3>
+
+            <div class="grid-3">
+                <div><label>Nombre:</label><input type="text" name="nombre" value="{{ paciente.nombre }}" required></div>
+                <div><label>Especie:</label><input type="text" name="especie" value="{{ paciente.especie }}" required></div>
+                <div><label>Raza:</label><input type="text" name="raza" value="{{ paciente.raza }}" required></div>
+            </div>
+            <div class="grid-3">
+                <div><label>Edad:</label><input type="number" name="edad" value="{{ paciente.edad }}" required></div>
+                <div><label>Color:</label><input type="text" name="color" value="{{ paciente.color }}" required></div>
+                <div>
+                    <label>Género:</label>
+                    <select name="genero">
+                        <option value="Macho" {% if paciente.genero == 'Macho' %}selected{% endif %}>Macho</option>
+                        <option value="Hembra" {% if paciente.genero == 'Hembra' %}selected{% endif %}>Hembra</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr style="border-color: #333; margin: 20px 0;">
+            <h3 style="color: #2bc0ec;">Datos del Tutor</h3>
+
+            <label>Apellido y Nombre del Tutor:</label>
+            <input type="text" name="dueno" value="{{ paciente.dueno }}" required>
+            <label>Dirección:</label>
+            <input type="text" name="direccion" value="{{ paciente.direccion }}" required>
+
+            <div class="grid-3">
+                <div style="grid-column: span 2;"><label>Email:</label><input type="email" name="mail" value="{{ paciente.mail }}" required></div>
+                <div><label>Teléfono:</label><input type="text" name="telefono" value="{{ paciente.telefono }}" required></div>
+            </div>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <a href="/" class="btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn-guardar">💾 Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

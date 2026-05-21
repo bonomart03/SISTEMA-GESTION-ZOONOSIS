@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingreso - Bienestar Animal</title>
+    <style>
+        /* --- ESTILOS MODO OSCURO PARA EL LOGIN --- */
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-contenedor {
+            background-color: #1e1e1e;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 30px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            border-top: 5px solid #2bc0ec; /* Detalle turquesa institucional */
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .login-contenedor h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #ffffff;
+            font-size: 24px;
+        }
+
+        .login-contenedor p {
+            color: #a0a0a0;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .grupo-campo {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .grupo-campo label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .grupo-campo input {
+            width: 100%;
+            padding: 12px;
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .grupo-campo input:focus {
+            outline: none;
+            border-color: #2bc0ec;
+            background-color: #333333;
+        }
+
+        .error-alerta {
+            background-color: #3a1915;
+            border: 1px solid #c0392b;
+            color: #ff948a;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .btn-ingresar {
+            width: 100%;
+            background-color: #2bc0ec;
+            color: #121212;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-ingresar:hover {
+            background-color: #1fa4cb;
+        }
+
+        .firma-login {
+            margin-top: 40px;
+            font-size: 10px;
+            color: #666;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-contenedor">
+        <h2>🏥 Bienestar Animal</h2>
+        <p>Sistema de Gestión de Zoonosis</p>
+
+        {% if error %}
+            <div class="error-alerta">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        <form action="/login" method="POST">
+            <div class="grupo-campo">
+                <label for="usuario">USUARIO INSTITUCIONAL</label>
+                <input type="text" id="usuario" name="usuario" placeholder="Ej: zoonosis" required autocomplete="off">
+            </div>
+
+            <div class="grupo-campo">
+                <label for="password">CONTRASEÑA</label>
+                <input type="password" id="id_password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-ingresar">Iniciar Sesión</button>
+        </form>
+
+        <div class="firma-login">Web App Designer: BonoMart</div>
+    </div>
+
+</body>
+</html>

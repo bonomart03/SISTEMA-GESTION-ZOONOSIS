@@ -1,0 +1,267 @@
+/* ==========================================================================
+   BIENESTAR ANIMAL - ZOONOSIS: TEMA OSCURO (EYE CARE)
+   ========================================================================== */
+
+:root {
+    --bg-principal: #121212;       /* Fondo general negro profundo */
+    --bg-contenedor: #1e1e1e;      /* Fondo de tarjetas y bloques gris oscuro */
+    --bg-inputs: #2d2d2d;          /* Fondo de casillas de escritura */
+    --texto-principal: #e0e0e0;    /* Texto general gris claro/blanco sutil */
+    --texto-secundario: #a0a0a0;   /* Texto secundario gris apagado */
+    --borde-sutil: #333333;        /* Bordes de separación */
+    
+    /* Colores de identidad de las secciones */
+    --color-judiciales: #2c3e50;   /* Azul oscuro legal */
+    --color-etologia: #27ae60;     /* Verde terapéutico */
+    --color-clinica: #2980b9;      /* Azul clínico */
+    
+    /* Botones y alertas */
+    --btn-guardar: #2bc0ec;
+    --btn-modificar: #f39c12;
+    --btn-eliminar: #c0392b;
+}
+
+body {
+    background-color: var(--bg-principal);
+    color: var(--texto-principal);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+}
+
+.contenedor {
+    max-width: 1000px;
+    margin: 0 auto;
+    background-color: var(--bg-contenedor);
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* Cabecera */
+.cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--borde-sutil);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.cabecera h2 {
+    color: #ffffff;
+}
+
+/* Botones de Cabecera */
+.botones-cabecera {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-pantalla, .btn-salir {
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+    border: none;
+}
+
+.btn-pantalla { background-color: #3a3a3a; color: #ffffff; }
+.btn-pantalla:hover { background-color: #505050; }
+.btn-salir { background-color: #555; color: #fff; }
+.btn-salir:hover { background-color: #666; }
+
+/* Formularios, Inputs y Selects */
+form {
+    background-color: #242424;
+    padding: 20px;
+    border-radius: 6px;
+    border: 1px solid var(--borde-sutil);
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="tel"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--bg-inputs);
+    color: var(--texto-principal);
+    border: 1px solid #444;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--btn-guardar);
+    background-color: #333333;
+}
+
+.grid-campos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 5px;
+}
+
+hr {
+    border: 0;
+    height: 1px;
+    background: var(--borde-sutil);
+    margin: 20px 0;
+}
+
+button.guardar {
+    width: 100%;
+    background-color: var(--btn-guardar);
+    color: #121212;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background 0.2s;
+}
+
+button.guardar:hover {
+    background-color: #1fa4cb;
+}
+
+/* Buscador */
+.buscador {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    margin-bottom: 20px;
+    background-color: #242424;
+    border: 1px solid var(--borde-sutil);
+}
+
+/* Bloques de Sección Profesional */
+.seccion-bloque {
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 6px solid #555;
+    background-color: #1a1a1a;
+}
+
+.seccion-judicializados { border-left-color: var(--color-judiciales); background-color: #151a21; }
+.seccion-etologia { border-left-color: var(--color-etologia); background-color: #121d16; }
+.seccion-clinica { border-left-color: var(--color-clinica); background-color: #131b22; }
+
+.seccion-bloque h3 {
+    margin-top: 0;
+    color: #ffffff;
+}
+
+/* Tarjetas de Registros Clínicos */
+.tarjeta-registro {
+    background-color: #222222;
+    border: 1px solid var(--borde-sutil);
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 12px;
+    line-height: 1.6;
+    color: #d0d0d0;
+}
+
+.tarjeta-registro strong {
+    color: #ffffff;
+}
+
+/* Calendario Anual */
+.estadisticas-panel {
+    background-color: #181818;
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid var(--borde-sutil);
+    margin-top: 30px;
+}
+
+.grid-calendario {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 600px) {
+    .grid-calendario { grid-template-columns: repeat(3, 1fr); }
+}
+
+.mes-caja {
+    background-color: #262626;
+    border: 1px solid #3c3c3c;
+    padding: 10px;
+    text-align: center;
+    border-radius: 4px;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.mes-caja:hover {
+    transform: scale(1.03);
+    background-color: #333333;
+}
+
+.mes-activo {
+    border: 1px solid #2bc0ec;
+    background-color: #13272f;
+}
+
+.mes-nombre {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--texto-secundario);
+}
+
+.mes-activo .mes-nombre {
+    color: #2bc0ec;
+}
+
+.mes-cantidad {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-top: 3px;
+}
+
+/* Modales */
+.modal-consulta {
+    background-color: #1e1e1e !important;
+    border: 1px solid #444 !important;
+    color: var(--texto-principal) !important;
+}
+
+.modal-consulta form {
+    background-color: #1e1e1e !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+/* Footer / Firma */
+.firma-footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 11px;
+    color: var(--texto-secundario);
+    letter-spacing: 2px;
+}
